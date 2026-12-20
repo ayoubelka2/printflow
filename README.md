@@ -33,21 +33,23 @@ source ~/.bashrc
 psql --version
 ```
 
-### Étape 2 : être invité sur le dépôt GitHub
+### Étape 2 : accès au dépôt
 
-Le dépôt est **privé**. Acceptez l'invitation reçue par e-mail (ou sur https://github.com/ayoubelka2/printflow/invitations), puis connectez-vous à GitHub avec votre compte.
+Le dépôt est **public** : vous pouvez le cloner sans invitation.
+
+Pour **modifier** le projet (`git push`), le propriétaire doit vous ajouter comme collaborateur (*Settings → Collaborators*). Vous devez ensuite accepter l'invitation reçue par e-mail, ou sur https://github.com/ayoubelka2/printflow/invitations.
 
 ### Étape 3 : récupérer le projet
 
 Placez-vous dans le dossier où vous voulez le projet (par exemple le Bureau), puis clonez :
 ```bash
 cd ~/Desktop
-git clone https://github.com/ayoubelka2/PrintFlow.git
-cd PrintFlow
+git clone https://github.com/ayoubelka2/printflow.git
+cd printflow
 ```
-Une fenêtre de connexion GitHub peut s'ouvrir : connectez-vous. Si Git demande un mot de passe dans le terminal, utilisez un **Personal Access Token** (GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → cocher `repo`).
+Cloner un dépôt public ne demande aucun mot de passe. Le compte GitHub n'est nécessaire que pour envoyer des modifications (`git push`) : dans ce cas, si Git demande un mot de passe, utilisez un **Personal Access Token** (GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → cocher `repo`).
 
-> Dans Git Bash, écrivez les chemins avec des `/` (exemple : `cd ~/Desktop/PrintFlow`), jamais avec des `\`.
+> Dans Git Bash, écrivez les chemins avec des `/` (exemple : `cd ~/Desktop/printflow`), jamais avec des `\`.
 
 ### Étape 4 : créer la base de données
 
@@ -105,7 +107,7 @@ Mot de passe commun : `PrintFlow2026!`
 | `EADDRINUSE` / port 3000 déjà utilisé | Fermez l'autre serveur, ou mettez `PORT=3001` dans `server/.env` |
 | Erreur de connexion à la base au démarrage | Vérifiez que PostgreSQL est lancé et que `DATABASE_URL` dans `server/.env` est correct |
 | `cd: No such file or directory` | Utilisez des `/`, et vérifiez les majuscules avec `ls` |
-| `Repository not found` au clone | Vous n'avez pas encore accepté l'invitation, ou vous n'êtes pas connecté au bon compte GitHub |
+| `Permission denied` ou erreur 403 au `git push` | Vous n'êtes pas encore collaborateur : demandez une invitation au propriétaire et acceptez-la |
 | Page blanche sur localhost:3000 | Refaites `npm run build` puis `npm start` |
 
 ---

@@ -1,0 +1,95 @@
+-- PrintFlow : schéma PostgreSQL
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('CLIENT', 'EMPLOYEE', 'ADMIN')),
+  company TEXT NOT NULL DEFAULT '',
+  ice_siret TEXT NOT NULL DEFAULT '',
+  address TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS services (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL,
+  base_price DOUBLE PRECISION NOT NULL CHECK (base_price >= 0),
+  vat_rate DOUBLE PRECISION NOT NULL DEFAULT 20,
+  active SMALLINT NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS orders (
+  id SERIAL PRIMARY KEY,
+  order_number TEXT NOT NULL UNIQUE,
+  client_id INTEGER NOT NULL REFERENCES users(id),
+  service_id INTEGER NOT NULL REFERENCES services(id),
+  format TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  color TEXT NOT NULL,
+  paper TEXT NOT NULL,
+  grammage INTEGER NOT NULL,
+  finish TEXT NOT NULL,
+  deadline TEXT NOT NULL,
+  delivery TEXT NOT NULL,
+  design_requested SMALLINT NOT NULL DEFAULT 0,
+  notes TEXT NOT NULL DEFAULT '',
+  unit_price DOUBLE PRECISION NOT NULL,
+  amount_ht DOUBLE PRECISION NOT NULL,
+  vat_rate DOUBLE PRECISION NOT NULL,
+  amount_vat DOUBLE PRECISION NOT NULL,
+  amount_ttc DOUBLE PRECISION NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('RECEIVED','QUOTE_SENT','ACCEPTED','IN_PRODUCTION','READY','DELIVERED','CANCELLED')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS quotes (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  quote_number TEXT NOT NULL UNIQUE,
+  version INTEGER NOT NULL DEFAULT 1,
+  issued_at TIMESTAMPTZ NOT NULL,
+  valid_until TIMESTAMPTZ NOT NULL,
+  amount_ht DOUBLE PRECISION NOT NULL,
+  vat_rate DOUBLE PRECISION NOT NULL,
+  amount_vat DOUBLE PRECISION NOT NULL,
+  amount_ttc DOUBLE PRECISION NOT NULL,
+  decision TEXT NOT NULL DEFAULT 'PENDING' CHECK (decision IN ('PENDING','ACCEPTED','REFUSED','REVISION_REQUESTED')),
+  refusal_reason TEXT NOT NULL DEFAULT '',
+  revision_comment TEXT NOT NULL DEFAULT '',
+  signed SMALLINT NOT NULL DEFAULT 0,
+  decided_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS status_history (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  actor_id INTEGER NOT NULL REFERENCES users(id),
+  status TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  sender_id INTEGER NOT NULL REFERENCES users(id),
+  body TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS order_files (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  uploader_id INTEGER NOT NULL REFERENCES users(id),
+  original_name TEXT NOT NULL,
+  stored_name TEXT NOT NULL UNIQUE,
+  media_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL CHECK (size_bytes > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS notifications (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  order_id INTEGER REFERENCES orders(id),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  read_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_orders_client ON orders(client_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at DESC);
